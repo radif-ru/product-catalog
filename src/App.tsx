@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import ProductList from './components/ProductList'
 import RequestState from './components/RequestState'
+import SearchForm from './components/SearchForm'
 import type { Product } from './types'
 import type { LoadStatus, ProductsResponse } from './types'
 
@@ -9,6 +10,7 @@ const PRODUCTS_URL = 'https://dummyjson.com/products?limit=30'
 export default function App() {
   const [products, setProducts] = useState<Product[]>([])
   const [status, setStatus] = useState<LoadStatus>('loading')
+  const [query, setQuery] = useState('')
 
   useEffect(() => {
     let ignore = false
@@ -33,11 +35,21 @@ export default function App() {
     }
   }, [])
 
+  const needle = query.toLowerCase()
+  const visibleProducts = products.filter((product) => product.title.toLowerCase().includes(needle))
+
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-6 p-4 sm:p-6">
       <h1 className="text-2xl font-bold text-slate-900">Каталог товаров</h1>
       {status === 'ready' ? (
-        <ProductList products={products} />
+        <>
+          <SearchForm onSearch={setQuery} />
+          {visibleProducts.length > 0 ? (
+            <ProductList products={visibleProducts} />
+          ) : (
+            <p className="rounded-lg bg-slate-100 p-4 text-slate-700">Ничего не найдено</p>
+          )}
+        </>
       ) : (
         <RequestState status={status} />
       )}
